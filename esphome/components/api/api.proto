@@ -844,6 +844,8 @@ message ListEntitiesLightResponse {
   string icon = 14 [(field_ifdef) = "USE_ENTITY_ICON", (max_data_length) = 63, (progmem) = true];
   EntityCategory entity_category = 15;
   uint32 device_id = 16 [(field_ifdef) = "USE_DEVICES"];
+  // The light can fade, so a running transition can be stopped with stop_transition in LightCommandRequest
+  bool supports_stop_transition = 17;
 }
 message LightStateResponse {
   option (id) = 24;
@@ -902,6 +904,8 @@ message LightCommandRequest {
   bool has_effect = 18;
   string effect = 19;
   uint32 device_id = 28 [(field_ifdef) = "USE_DEVICES"];
+  // Stop a running transition or flash where it is, instead of applying the other fields
+  bool stop_transition = 29;
 }
 
 // ==================== SENSOR ====================

@@ -808,6 +808,7 @@ uint8_t *ListEntitiesLightResponse::encode_msg(const void *self, uint8_t *__rest
 #ifdef USE_DEVICES
   pos = ProtoEncode::encode_uint32(pos PROTO_ENCODE_DEBUG_ARG, 16, msg.device_id);
 #endif
+  pos = ProtoEncode::encode_bool(pos PROTO_ENCODE_DEBUG_ARG, 17, msg.supports_stop_transition);
   return pos;
 }
 uint32_t ListEntitiesLightResponse::calc_size_msg(const void *self) {
@@ -833,6 +834,7 @@ uint32_t ListEntitiesLightResponse::calc_size_msg(const void *self) {
 #ifdef USE_DEVICES
   size += ProtoSize::calc_uint32(2, msg.device_id);
 #endif
+  size += ProtoSize::calc_bool(2, msg.supports_stop_transition);
   return size;
 }
 uint8_t *LightStateResponse::encode_msg(const void *self, uint8_t *__restrict__ pos PROTO_ENCODE_DEBUG_PARAM) {
@@ -984,6 +986,9 @@ void LightCommandRequest::decode_field(void *self, uint32_t tag, const uint8_t *
       msg.device_id = value.as_varint();
       break;
 #endif
+    case proto_tag(29, WIRE_TYPE_VARINT):
+      msg.stop_transition = value.as_bool();
+      break;
     default:
       break;
   }

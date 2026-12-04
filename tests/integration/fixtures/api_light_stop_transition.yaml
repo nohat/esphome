@@ -1,0 +1,30 @@
+esphome:
+  name: api-light-stop-transition
+host:
+api:
+logger:
+  level: DEBUG
+
+output:
+  - platform: template
+    id: fade_out
+    type: float
+    write_action:
+      - lambda: ""
+  - platform: template
+    id: switch_out
+    type: binary
+    write_action:
+      - lambda: ""
+
+light:
+  - platform: monochromatic
+    id: fade_light
+    name: "Fade Light"
+    output: fade_out
+    default_transition_length: 0s
+  # No brightness, so no transitions to stop
+  - platform: binary
+    id: switch_light
+    name: "Switch Light"
+    output: switch_out

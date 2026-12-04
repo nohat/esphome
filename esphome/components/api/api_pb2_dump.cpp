@@ -1406,6 +1406,7 @@ const char *ListEntitiesLightResponse::dump_to(DumpBuffer &out) const {
 #ifdef USE_DEVICES
   dump_field(out, ESPHOME_PSTR("device_id"), this->device_id);
 #endif
+  dump_field(out, ESPHOME_PSTR("supports_stop_transition"), this->supports_stop_transition);
   return out.c_str();
 }
 const char *LightStateResponse::dump_to(DumpBuffer &out) const {
@@ -1460,6 +1461,7 @@ const char *LightCommandRequest::dump_to(DumpBuffer &out) const {
 #ifdef USE_DEVICES
   dump_field(out, ESPHOME_PSTR("device_id"), this->device_id);
 #endif
+  dump_field(out, ESPHOME_PSTR("stop_transition"), this->stop_transition);
   return out.c_str();
 }
 #endif

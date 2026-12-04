@@ -679,10 +679,17 @@ uint16_t APIConnection::try_send_light_info(EntityBase *entity, APIConnection *c
   }
   light::LightEffectNames effects_list(light->get_effects());
   msg.effects = &effects_list;
+  // Transitions only run in color modes with a brightness
+  msg.supports_stop_transition = traits.supports_color_capability(light::ColorCapability::BRIGHTNESS);
   return fill_and_encode_entity_info(light, msg, conn, remaining_size);
 }
 void APIConnection::on_light_command_request(const LightCommandRequest &msg) {
-  ENTITY_COMMAND_MAKE_CALL(light::LightState, light, light)
+  ENTITY_COMMAND_GET(light::LightState, light, light)
+  if (msg.stop_transition) {
+    light->stop_transition();
+    return;
+  }
+  auto call = light->make_call();
   if (msg.has_state)
     call.set_state(msg.state);
   if (msg.has_brightness)

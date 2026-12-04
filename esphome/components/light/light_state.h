@@ -97,6 +97,15 @@ class LightState : public EntityBase, public Component {
   /// True from the call that starts a transition or flash until it reaches its target.
   bool is_transitioning() const { return this->transformer_ != nullptr; }
 
+  /** Stop a running transition or flash now.
+   *
+   * A transition stops at the values it has reached, which become its target too; a light fading off stays on at
+   * the level reached. A flash ends early, back at the values from before it. The result is written, published
+   * and saved like a call's. Returns false and does nothing when nothing runs, or while an effect runs, since an
+   * effect drives its own fades.
+   */
+  bool stop_transition();
+
   /// True once a call is performed after clear_called(), so an output can tell whether a call came
   /// after something it noted. Every call that changes the light reaches update_state() within a loop pass.
   bool called_since_clear() const { return this->called_; }

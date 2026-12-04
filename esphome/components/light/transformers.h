@@ -115,6 +115,11 @@ class LightFlashTransformer : public LightTransformer {
 
   bool is_finished() override { return this->begun_lightstate_restore_ && LightTransformer::is_finished(); }
 
+  /// A flash stopped early ends as it would at its end: back at the values from before it.
+  LightColorValues get_stopped_values(const LightColorValues & /*current*/) override {
+    return this->get_start_values();
+  }
+
  protected:
   LightState &state_;
   std::unique_ptr<LightTransformer> transformer_{nullptr};

@@ -89,6 +89,14 @@ esphome:
       - light.toggle:
           id: test_monochromatic_light
           transition_length: !lambda "return 250;"
+      - light.stop_transition: test_monochromatic_light
+      - light.stop_transition:
+          id: test_rgb_light
+      - if:
+          condition:
+            lambda: "return id(test_rgbw_light).stop_transition();"
+          then:
+            - logger.log: rgbw light transition stopped
       - light.turn_off: test_rgb_light
       - if:
           condition:

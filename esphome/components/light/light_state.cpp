@@ -195,6 +195,25 @@ void LightState::write_if_pending_() {
   }
 }
 
+bool LightState::stop_transition() {
+  if (this->transformer_ == nullptr || this->active_effect_index_ != 0)
+    return false;
+  ESP_LOGV(TAG, "'%s' Stopping transition", LOG_STR_ARG(this->get_log_name()));
+  LightColorValues reached = this->transformer_->get_stopped_values(this->current_values);
+  // Partway through the dark middle of a color mode change the state is a fraction; keep the light on at that level
+  const float state = reached.get_state();
+  if (state > 0.0f && state < 1.0f) {
+    reached.set_brightness(reached.get_brightness() * state);
+    reached.set_state(true);
+  }
+  this->called_ = true;
+  this->set_immediately_(reached, true);
+  this->target_state_reached_callback_.call();
+  this->publish_state();
+  this->save_remote_values_();
+  return true;
+}
+
 bool LightState::set_external_state(const LightColorValues &values) {
   // Either would write its own values over the reported ones
   if (this->next_write_ || this->transformer_ != nullptr) {

@@ -1,0 +1,67 @@
+esphome:
+  name: light-stop-transition
+host:
+api:
+logger:
+  level: DEBUG
+
+preferences:
+  flash_write_interval: 0s  # Flush to disk on every loop
+
+output:
+  - platform: template
+    id: plain_out
+    type: float
+    write_action:
+      - logger.log:
+          format: "plain_out: %.3f"
+          args: [state]
+  - platform: template
+    id: interval_out
+    type: float
+    write_action:
+      - logger.log:
+          format: "interval_out: %.3f"
+          args: [state]
+
+light:
+  # Gamma 1 so the logged output level is the brightness
+  - platform: monochromatic
+    id: plain_light
+    name: "Plain Light"
+    output: plain_out
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: monochromatic
+    id: interval_light
+    name: "Interval Light"
+    output: interval_out
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    transition_state_publish_interval: 200ms
+
+button:
+  - platform: template
+    id: stop_plain
+    name: "Stop Plain"
+    on_press:
+      - light.stop_transition: plain_light
+      - logger.log: "Stop Plain done"
+  - platform: template
+    id: stop_interval
+    name: "Stop Interval"
+    on_press:
+      - light.stop_transition:
+          id: interval_light
+  # Hold-to-dim press: fade up over 4 s for the full range, less for what is left of it
+  - platform: template
+    id: hold_up_plain
+    name: "Hold Up Plain"
+    on_press:
+      - light.turn_on:
+          id: plain_light
+          brightness: 100%
+          transition_length: !lambda |-
+            const auto &v = id(plain_light).current_values;
+            return static_cast<uint32_t>((1.0f - v.get_state() * v.get_brightness()) * 4000);

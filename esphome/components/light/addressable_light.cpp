@@ -289,4 +289,18 @@ optional<LightColorValues> AddressableLightTransformer::apply() {
   return {};
 }
 
+LightColorValues AddressableLightTransformer::get_stopped_values(const LightColorValues & /*current*/) {
+  LightColorValues start = this->get_start_values();
+  LightColorValues end = this->get_target_values();
+  // The LEDs fade from or to black, which is a fade of the brightness alone
+  if (!start.is_on()) {
+    start = end;
+    start.set_brightness(0.0f);
+  } else if (!end.is_on()) {
+    end = start;
+    end.set_brightness(0.0f);
+  }
+  return LightColorValues::lerp(start, end, this->last_transition_progress_);
+}
+
 }  // namespace esphome::light

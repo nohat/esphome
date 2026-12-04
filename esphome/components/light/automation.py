@@ -89,6 +89,12 @@ automation.register_apply_action(
     call="toggle",
 )
 
+automation.register_apply_action(
+    "light.stop_transition",
+    automation.maybe_simple_id({cv.Required(CONF_ID): cv.use_id(LightState)}),
+    automation.ApplyCall("stop_transition()"),
+)
+
 
 class LightStateField(NamedTuple):
     """One field of a light's state: the single source for the schemas and boot-time

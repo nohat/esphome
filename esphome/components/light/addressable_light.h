@@ -175,6 +175,8 @@ class AddressableLightTransformer : public LightTransformer {
 
   void start() override;
   optional<LightColorValues> apply() override;
+  /// apply() fades the LEDs and not the light's values, so these are worked out from the progress the LEDs reached.
+  LightColorValues get_stopped_values(const LightColorValues &current) override;
 
  protected:
   AddressableLight &light_;

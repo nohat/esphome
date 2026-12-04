@@ -32,6 +32,10 @@ class LightTransformer {
   /// This will be called after transition is finished.
   virtual void stop() {}
 
+  /// The values the light keeps when it is stopped before this finishes, given the values it applied last.
+  /// stop() is not called then. Never asked while an effect runs.
+  virtual LightColorValues get_stopped_values(const LightColorValues &current) { return current; }
+
   const LightColorValues &get_start_values() const { return this->start_values_; }
 
   const LightColorValues &get_target_values() const { return this->target_values_; }

@@ -1,0 +1,24 @@
+esphome:
+  name: test-stop-transition-actions
+
+esp32:
+  board: esp32dev
+
+output:
+  - platform: ledc
+    id: out_a
+    pin: GPIO4
+
+light:
+  - platform: monochromatic
+    id: fade_light
+    output: out_a
+
+script:
+  - id: stop_short
+    then:
+      - light.stop_transition: fade_light
+  - id: stop_long
+    then:
+      - light.stop_transition:
+          id: fade_light
